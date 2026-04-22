@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Let's Bake It 🎂</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --background: hsl(340, 30%, 97%);
+    --foreground: hsl(340, 40%, 12%);
+    --card: hsl(340, 25%, 99%);
+    --primary: hsl(340, 72%, 50%);
+    --primary-foreground: #fff;
+    --secondary: hsl(340, 45%, 90%);
+    --muted: hsl(340, 30%, 93%);
+    --muted-foreground: hsl(340, 15%, 40%);
+    --accent: hsl(325, 60%, 42%);
+    --border: hsl(340, 35%, 85%);
+    --destructive: hsl(0, 72%, 51%);
+    --rose-gold: hsl(10, 55%, 68%);
+    --dusty-pink: hsl(340, 50%, 75%);
+    --cream: hsl(30, 50%, 96%);
+    --berry: hsl(330, 65%, 30%);
+    --blush: hsl(340, 55%, 94%);
+    --warm-pink: hsl(348, 65%, 58%);
+    --radius: 0.75rem;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--background);
+    color: var(--foreground);
+    background-image:
+      radial-gradient(circle at 20% 30%, hsla(340, 60%, 90%, 0.4) 0%, transparent 50%),
+      radial-gradient(circle at 80% 70%, hsla(325, 60%, 92%, 0.3) 0%, transparent 50%);
+    min-height: 100vh;
+  }
+
+  h1, h2, h3, h4, h5, h6 { font-family: 'Playfair Display', serif; }
+  .font-script { font-family: 'Dancing Script', cursive; }
+
+  header {
+    text-align: center;
+    padding: 1.5rem 0 0.5rem;
+  }
+  header h1 {
+    font-family: 'Dancing Script', cursive;
+    font-size: 2rem;
+    color: var(--primary);
+  }
+  @media (min-width: 768px) { header h1 { font-size: 2.5rem; } }
+
+  main { max-width: 72rem; margin: 0 auto; padding: 0 1rem; }
+  @media (min-width: 768px) { main { padding: 0 2rem; } }
+
+  /* Greeting */
+  .greeting {
+    text-align: center;
+    padding: 2rem 0 3rem;
+    animation: slideUp 0.5s ease-out;
+  }
+  .greeting h1 {
+    font-family: 'Dancing Script', cursive;
+    font-size: 2.5rem;
+    color: var(--primary);
+    margin-bottom: 0.5rem;
+  }
+  @media (min-width: 768px) { .greeting h1 { font-size: 3rem; } }
+  .greeting p { color: var(--muted-foreground); font-size: 1.125rem; }
+
+  /* Cards grid */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    margin-bottom: 3rem;
+  }
+  @media (min-width: 640px) { .cards-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1024px) { .cards-grid { grid-template-columns: repeat(4, 1fr); } }
+
+  .bakery-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 1rem;
+    padding: 1.5rem;
+    transition: all 0.3s;
+    cursor: pointer;
+    background: linear-gradient(135deg, var(--blush), hsla(340, 50%, 75%, 0.3));
+    border: 1px solid hsla(340, 50%, 75%, 0.4);
+    box-shadow: 0 4px 20px hsla(340, 72%, 50%, 0.08);
+    display: flex;
+    flex-direction: column;
+    animation: slideUp 0.5s ease-out both;
+  }
+  .bakery-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px hsla(340, 72%, 50%, 0.18);
+  }
+  .bakery-card.no-hover { cursor: default; }
+  .bakery-card.no-hover:hover { transform: none; }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 0.75rem;
+  }
+  .card-emoji { font-size: 1.875rem; }
+  .badge {
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font-size: 0.75rem;
+    font-weight: 700;
+    border-radius: 9999px;
+    width: 1.5rem;
+    height: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .card-title {
+    font-size: 1.25rem;
+    margin-bottom: 0.25rem;
+  }
+  .card-sub {
+    font-size: 0.875rem;
+    color: var(--muted-foreground);
+    margin-bottom: 1rem;
+    flex: 1;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* Buttons */
+  .btn-primary {
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.75rem;
+    font-weight: 600;
+    background: linear-gradient(135deg, var(--primary), var(--warm-pink));
+    color: var(--primary-foreground);
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 14px hsla(340, 72%, 50%, 0.3);
+    font-family: inherit;
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px hsla(340, 72%, 50%, 0.4); }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-primary.small { padding: 0.5rem 1rem; font-size: 0.875rem; margin-top: auto; }
+  .btn-primary.full { width: 100%; }
+
+  /* Inputs */
+  .input-field {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border-radius: 0.75rem;
+    border: 1px solid var(--border);
+    background: var(--cream);
+    font-family: inherit;
+    font-size: 0.875rem;
+    transition: all 0.2s;
+  }
+  .input-field:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px hsla(340, 72%, 50%, 0.2);
+  }
+  textarea.input-field { resize: vertical; min-height: 100px; }
+
+  /* Modals */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: hsla(330, 65%, 30%, 0.4);
+    backdrop-filter: blur(8px);
+    animation: fadeIn 0.25s ease-out;
+  }
+  .modal-content {
+    background: var(--card);
+    border-radius: 1rem;
+    box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+    width: 100%;
+    max-height: 90vh;
+    overflow: auto;
+    padding: 1.5rem;
+    animation: scaleIn 0.25s ease-out;
+  }
+  @media (min-width: 768px) { .modal-content { padding: 2rem; } }
+  .modal-content.sm { max-width: 28rem; }
+  .modal-content.md { max-width: 32rem; }
+  .modal-content.lg { max-width: 42rem; }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+  }
+  .modal-header h2 { font-size: 1.5rem; }
+  .close-btn {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    color: var(--muted-foreground);
+    cursor: pointer;
+  }
+  .close-btn:hover { color: var(--foreground); }
+
+  .form-stack { display: flex; flex-direction: column; gap: 1rem; }
+
+  /* Image upload */
+  .image-upload {
+    border: 2px dashed var(--border);
+    border-radius: 0.75rem;
+    padding: 1rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .image-upload:hover { border-color: hsla(340, 72%, 50%, 0.5); }
+  .image-upload.dragging { border-color: var(--primary); background: var(--secondary); }
+  .image-upload img { max-height: 8rem; margin: 0 auto; border-radius: 0.5rem; object-fit: cover; }
+  .image-upload .placeholder { padding: 1rem 0; }
+  .image-upload .placeholder span { font-size: 1.875rem; display: block; margin-bottom: 0.5rem; }
+  .image-upload .placeholder p { font-size: 0.875rem; color: var(--muted-foreground); }
+
+  /* Welcome modal */
+  .welcome-modal { text-align: center; }
+  .welcome-modal .emoji { font-size: 3rem; margin-bottom: 1rem; }
+  .welcome-modal h1 {
+    font-family: 'Dancing Script', cursive;
+    font-size: 2.25rem;
+    color: var(--primary);
+    margin-bottom: 0.5rem;
+  }
+  .welcome-modal h2 { font-size: 1.875rem; margin-bottom: 1.5rem; }
+  .welcome-modal p { color: var(--muted-foreground); margin-bottom: 1.5rem; }
+  .welcome-modal .input-field { text-align: center; font-size: 1.125rem; margin-bottom: 1.5rem; }
+
+  /* Order/recipe list items */
+  .list-item {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    cursor: default;
+  }
+  @media (min-width: 640px) { .list-item.row { flex-direction: row; } }
+  .list-item img.thumb {
+    width: 100%;
+    height: 7rem;
+    object-fit: cover;
+    border-radius: 0.75rem;
+    flex-shrink: 0;
+  }
+  @media (min-width: 640px) { .list-item img.thumb { width: 7rem; } }
+  .list-item .info { flex: 1; min-width: 0; }
+  .list-item .info h3 { font-size: 1.125rem; }
+  .list-item .info p { font-size: 0.875rem; color: var(--muted-foreground); }
+  .list-item .info .date { color: var(--primary); font-weight: 500; margin-top: 0.25rem; }
+  .delete-btn {
+    background: none;
+    border: none;
+    color: var(--destructive);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    align-self: flex-start;
+    flex-shrink: 0;
+  }
+  .delete-btn:hover { opacity: 0.8; }
+
+  .list-scroll {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-height: 60vh;
+    overflow-y: auto;
+    padding-right: 0.5rem;
+  }
+  .empty {
+    text-align: center;
+    color: var(--muted-foreground);
+    padding: 3rem 0;
+  }
+
+  /* Recipe accordion */
+  .recipe-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .recipe-row .left { display: flex; align-items: center; gap: 0.75rem; cursor: pointer; }
+  .recipe-row .left img { width: 3rem; height: 3rem; border-radius: 0.5rem; object-fit: cover; }
+  .recipe-row .right { display: flex; align-items: center; gap: 0.5rem; }
+  .toggle-arrow { color: var(--muted-foreground); font-size: 1.125rem; cursor: pointer; }
+  .recipe-detail {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    animation: slideUp 0.2s ease-out;
+  }
+  .recipe-detail h4 {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--primary);
+    margin-bottom: 0.25rem;
+  }
+  .recipe-detail p { font-size: 0.875rem; color: var(--muted-foreground); white-space: pre-line; }
+
+  /* Calendar */
+  .calendar-section { margin-bottom: 3rem; animation: slideUp 0.6s ease-out both; }
+  .calendar-section > h2 {
+    font-size: 1.5rem;
+    text-align: center;
+    margin-bottom: 1.5rem;
+  }
+  @media (min-width: 768px) { .calendar-section > h2 { font-size: 1.875rem; } }
+  .calendar { max-width: 48rem; margin: 0 auto; }
+  .calendar-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+  .calendar-nav button {
+    background: none;
+    border: none;
+    color: var(--primary);
+    font-size: 1.25rem;
+    padding: 0 0.5rem;
+    cursor: pointer;
+  }
+  .calendar-nav button:hover { color: var(--accent); }
+  .calendar-nav h3 { font-size: 1.25rem; }
+  .calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0.25rem;
+    text-align: center;
+  }
+  .day-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--muted-foreground);
+    padding: 0.5rem 0;
+  }
+  .day-cell {
+    position: relative;
+    padding: 0.5rem 0;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    transition: background 0.2s;
+  }
+  .day-cell:hover { background: var(--secondary); }
+  .day-cell.today { background: var(--primary); color: var(--primary-foreground); font-weight: 700; }
+  .day-cell .dot {
+    position: absolute;
+    bottom: 2px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: var(--primary);
+  }
+  .day-cell.today .dot { background: #fff; }
+
+  /* Baker's Corner */
+  .bakers-corner { margin-bottom: 3rem; animation: slideUp 0.7s ease-out both; }
+  .bakers-corner h2 { text-align: center; font-size: 1.5rem; margin-bottom: 1.5rem; }
+  @media (min-width: 768px) { .bakers-corner h2 { font-size: 1.875rem; } }
+  .tips-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  @media (min-width: 640px) { .tips-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1024px) { .tips-grid { grid-template-columns: repeat(4, 1fr); } }
+  .sticky-note {
+    padding: 1.25rem;
+    border-radius: 0.5rem;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    background: var(--blush);
+    border: 1px solid hsla(340, 50%, 75%, 0.3);
+    transition: transform 0.3s;
+  }
+  .sticky-note:nth-child(odd) { transform: rotate(-2deg); }
+  .sticky-note:nth-child(even) { transform: rotate(1.5deg); }
+  .sticky-note:hover { transform: rotate(0) scale(1.03); }
+  .sticky-note .emoji { font-size: 1.875rem; display: block; margin-bottom: 0.5rem; }
+  .sticky-note h3 { font-size: 1.125rem; margin-bottom: 0.5rem; color: var(--berry); }
+  .sticky-note p { font-size: 0.875rem; color: var(--muted-foreground); }
+
+  footer {
+    text-align: center;
+    padding: 1.5rem 0;
+    font-size: 0.875rem;
+    color: var(--muted-foreground);
+  }
+
+  .hidden { display: none !important; }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes scaleIn { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+
+<!-- Welcome Modal -->
+<div id="welcomeModal" class="modal-overlay hidden">
+  <div class="modal-content sm welcome-modal">
+    <div class="emoji">🎂</div>
+    <h1>Hey, Welcome to</h1>
+    <h2>Let's Bake It!</h2>
+    <p>What's your name?</p>
+    <input id="welcomeName" type="text" class="input-field" placeholder="Enter your name..." />
+    <button id="welcomeSubmit" class="btn-primary full" style="font-size:1.125rem;" disabled>Let's Go! ✨</button>
+  </div>
+</div>
+
+<header><h1>Let's Bake It</h1></header>
+
+<main>
+  <div id="greeting" class="greeting hidden">
+    <h1 id="greetingText"></h1>
+    <p>Ready to bake something magical today? ✨</p>
+  </div>
+
+  <div id="cardsGrid" class="cards-grid"></div>
+
+  <!-- Calendar -->
+  <section class="calendar-section">
+    <h2>📅 Delivery Calendar</h2>
+    <div class="bakery-card no-hover calendar">
+      <div class="calendar-nav">
+        <button id="prevMonth">←</button>
+        <h3 id="monthLabel"></h3>
+        <button id="nextMonth">→</button>
+      </div>
+      <div id="calendarGrid" class="calendar-grid"></div>
+    </div>
+  </section>
+
+  <!-- Baker's Corner -->
+  <section class="bakers-corner">
+    <h2>🍰 Baker's Corner</h2>
+    <div class="tips-grid">
+      <div class="sticky-note"><span class="emoji">⚖️</span><h3>Measure by Weight</h3><p>For consistent bakes, always weigh your flour and sugar instead of using cups.</p></div>
+      <div class="sticky-note"><span class="emoji">🥚</span><h3>Room Temp Ingredients</h3><p>Eggs and butter at room temperature blend better and create fluffier cakes.</p></div>
+      <div class="sticky-note"><span class="emoji">📅</span><h3>Plan 2 Days Ahead</h3><p>Use the calendar to prep ingredients and bake bases ahead of delivery dates.</p></div>
+      <div class="sticky-note"><span class="emoji">💖</span><h3>Bake with Love</h3><p>"Baking is love made edible." — Pour your heart into every creation.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer>Made with 🤍 by Let's Bake It</footer>
+
+<!-- Generic modal container -->
+<div id="modalRoot"></div>
+
+<script>
+  // ============ STATE ============
+  const state = {
+    userName: localStorage.getItem('lbi_userName') || '',
+    orders: JSON.parse(localStorage.getItem('lbi_orders') || '[]'),
+    recipes: JSON.parse(localStorage.getItem('lbi_recipes') || '[]'),
+  };
+  const save = () => {
+    localStorage.setItem('lbi_userName', state.userName);
+    localStorage.setItem('lbi_orders', JSON.stringify(state.orders));
+    localStorage.setItem('lbi_recipes', JSON.stringify(state.recipes));
+  };
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+  // ============ WELCOME ============
+  const welcomeModal = document.getElementById('welcomeModal');
+  const welcomeName = document.getElementById('welcomeName');
+  const welcomeSubmit = document.getElementById('welcomeSubmit');
+  welcomeName.addEventListener('input', () => welcomeSubmit.disabled = !welcomeName.value.trim());
+  welcomeName.addEventListener('keydown', e => { if (e.key === 'Enter' && welcomeName.value.trim()) submitName(); });
+  welcomeSubmit.addEventListener('click', submitName);
+  function submitName() {
+    state.userName = welcomeName.value.trim();
+    save();
+    welcomeModal.classList.add('hidden');
+    renderGreeting();
+  }
+
+  // ============ GREETING ============
+  function renderGreeting() {
+    if (!state.userName) { welcomeModal.classList.remove('hidden'); welcomeName.focus(); return; }
+    const hour = new Date().getHours();
+    const t = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+    document.getElementById('greetingText').textContent = `${t}, ${state.userName}!`;
+    document.getElementById('greeting').classList.remove('hidden');
+  }
+
+  // ============ DASHBOARD CARDS ============
+  function renderCards() {
+    const lastOrders = state.orders.slice(-2).reverse();
+    const lastRecipe = state.recipes[state.recipes.length - 1];
+    const cards = [
+      { key: 'addOrder', emoji: '🧁', title: 'Add Order',
+        sub: lastOrders.length ? lastOrders.map(o => `${o.clientName} — ${new Date(o.deliveryDate).toLocaleDateString()}`).join(' · ') : 'No orders yet' },
+      { key: 'viewOrders', emoji: '📋', title: 'View Orders',
+        sub: `${state.orders.length} active order${state.orders.length !== 1 ? 's' : ''}`, badge: state.orders.length },
+      { key: 'addRecipe', emoji: '📝', title: 'Add Recipe',
+        sub: lastRecipe ? `Last: ${lastRecipe.title}` : 'No recipes yet' },
+      { key: 'viewRecipes', emoji: '📖', title: 'View Recipes',
+        sub: `${state.recipes.length} saved recipe${state.recipes.length !== 1 ? 's' : ''}`, badge: state.recipes.length },
+    ];
+    const grid = document.getElementById('cardsGrid');
+    grid.innerHTML = '';
+    cards.forEach((c, i) => {
+      const div = document.createElement('div');
+      div.className = 'bakery-card';
+      div.style.animationDelay = `${i * 0.08}s`;
+      div.innerHTML = `
+        <div class="card-header">
+          <span class="card-emoji">${c.emoji}</span>
+          ${c.badge !== undefined && c.badge > 0 ? `<span class="badge">${c.badge}</span>` : ''}
+        </div>
+        <h3 class="card-title">${c.title}</h3>
+        <p class="card-sub">${c.sub}</p>
+        <button class="btn-primary small">Open</button>
+      `;
+      div.addEventListener('click', () => openModal(c.key));
+      grid.appendChild(div);
+    });
+  }
+
+  // ============ MODAL HELPERS ============
+  const modalRoot = document.getElementById('modalRoot');
+  function closeModal() { modalRoot.innerHTML = ''; }
+  function buildModal(size, contentHTML) {
+    modalRoot.innerHTML = `
+      <div class="modal-overlay" data-overlay>
+        <div class="modal-content ${size}" data-content>${contentHTML}</div>
+      </div>
+    `;
+    modalRoot.querySelector('[data-overlay]').addEventListener('click', e => {
+      if (e.target.dataset.overlay !== undefined) closeModal();
+    });
+    modalRoot.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeModal));
+  }
+
+  // ============ IMAGE UPLOAD COMPONENT ============
+  function attachImageUpload(container, onChange) {
+    const box = container.querySelector('.image-upload');
+    const input = container.querySelector('input[type=file]');
+    const preview = () => {
+      const v = box.dataset.value;
+      box.innerHTML = v
+        ? `<img src="${v}" alt="preview" />`
+        : `<div class="placeholder"><span>📷</span><p>Drop image here or click to upload</p></div>`;
+    };
+    const handleFile = file => {
+      if (!file || !file.type.startsWith('image/')) return;
+      const r = new FileReader();
+      r.onload = () => { box.dataset.value = r.result; preview(); onChange(r.result); };
+      r.readAsDataURL(file);
+    };
+    box.addEventListener('click', () => input.click());
+    input.addEventListener('change', e => handleFile(e.target.files[0]));
+    box.addEventListener('dragover', e => { e.preventDefault(); box.classList.add('dragging'); });
+    box.addEventListener('dragleave', () => box.classList.remove('dragging'));
+    box.addEventListener('drop', e => {
+      e.preventDefault(); box.classList.remove('dragging');
+      handleFile(e.dataTransfer.files[0]);
+    });
+    preview();
+  }
+  const imageUploadHTML = () => `
+    <div>
+      <div class="image-upload"></div>
+      <input type="file" accept="image/*" hidden />
+    </div>`;
+
+  // ============ ADD ORDER ============
+  function openAddOrder() {
+    const sizes = ['6"','8"','10"','12"','Custom'];
+    buildModal('md', `
+      <div class="modal-header">
+        <h2>🧁 New Order</h2>
+        <button class="close-btn" data-close>&times;</button>
+      </div>
+      <div class="form-stack">
+        <input id="o_title" class="input-field" placeholder="Order Title" />
+        <input id="o_client" class="input-field" placeholder="Client Name" />
+        <input id="o_date" type="date" class="input-field" />
+        <input id="o_type" class="input-field" placeholder="Cake Type (e.g. Chocolate Fondant)" />
+        <select id="o_size" class="input-field">${sizes.map(s => `<option>${s}</option>`).join('')}</select>
+        ${imageUploadHTML()}
+        <button id="o_submit" class="btn-primary full" disabled>Submit Order ✨</button>
+      </div>
+    `);
+    let image = '';
+    attachImageUpload(modalRoot, v => image = v);
+    const fields = ['o_title','o_client','o_date','o_type'].map(id => document.getElementById(id));
+    const btn = document.getElementById('o_submit');
+    const validate = () => btn.disabled = !(fields[0].value && fields[1].value && fields[2].value);
+    fields.forEach(f => f.addEventListener('input', validate));
+    btn.addEventListener('click', () => {
+      state.orders.push({
+        id: uid(), createdAt: Date.now(),
+        title: fields[0].value, clientName: fields[1].value,
+        deliveryDate: fields[2].value, cakeType: fields[3].value,
+        cakeSize: document.getElementById('o_size').value, image,
+      });
+      save(); closeModal(); renderAll();
+    });
+  }
+
+  // ============ VIEW ORDERS ============
+  function openViewOrders() {
+    const list = state.orders.length === 0
+      ? `<p class="empty">No orders yet. Time to bake! 🍰</p>`
+      : `<div class="list-scroll">${state.orders.map(o => `
+          <div class="bakery-card no-hover">
+            <div class="list-item row">
+              ${o.image ? `<img class="thumb" src="${o.image}" alt="${o.title}" />` : ''}
+              <div class="info">
+                <h3>${o.title}</h3>
+                <p>${o.clientName} · ${o.cakeType} · ${o.cakeSize}</p>
+                <p class="date">📅 ${new Date(o.deliveryDate).toLocaleDateString()}</p>
+              </div>
+              <button class="delete-btn" data-del="${o.id}">Delete</button>
+            </div>
+          </div>`).join('')}</div>`;
+    buildModal('lg', `
+      <div class="modal-header"><h2>📋 All Orders</h2><button class="close-btn" data-close>&times;</button></div>
+      ${list}`);
+    modalRoot.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => {
+      state.orders = state.orders.filter(o => o.id !== b.dataset.del);
+      save(); openViewOrders(); renderCards(); renderCalendar();
+    }));
+  }
+
+  // ============ ADD RECIPE ============
+  function openAddRecipe() {
+    buildModal('md', `
+      <div class="modal-header"><h2>📝 New Recipe</h2><button class="close-btn" data-close>&times;</button></div>
+      <div class="form-stack">
+        <input id="r_title" class="input-field" placeholder="Recipe Title" />
+        <textarea id="r_ing" class="input-field" placeholder="Ingredients (one per line)"></textarea>
+        <textarea id="r_steps" class="input-field" placeholder="Steps" style="min-height:120px;"></textarea>
+        ${imageUploadHTML()}
+        <button id="r_submit" class="btn-primary full" disabled>Save Recipe 📖</button>
+      </div>
+    `);
+    let image = '';
+    attachImageUpload(modalRoot, v => image = v);
+    const fields = ['r_title','r_ing','r_steps'].map(id => document.getElementById(id));
+    const btn = document.getElementById('r_submit');
+    const validate = () => btn.disabled = !(fields[0].value && fields[1].value && fields[2].value);
+    fields.forEach(f => f.addEventListener('input', validate));
+    btn.addEventListener('click', () => {
+      state.recipes.push({
+        id: uid(), createdAt: Date.now(),
+        title: fields[0].value, ingredients: fields[1].value, steps: fields[2].value, image,
+      });
+      save(); closeModal(); renderAll();
+    });
+  }
+
+  // ============ VIEW RECIPES ============
+  let expandedRecipe = null;
+  function openViewRecipes() {
+    const list = state.recipes.length === 0
+      ? `<p class="empty">No recipes saved yet! 👩‍🍳</p>`
+      : `<div class="list-scroll">${state.recipes.map(r => `
+          <div class="bakery-card no-hover">
+            <div class="recipe-row">
+              <div class="left" data-toggle="${r.id}">
+                ${r.image ? `<img src="${r.image}" alt="${r.title}" />` : ''}
+                <h3>${r.title}</h3>
+              </div>
+              <div class="right">
+                <button class="delete-btn" data-del="${r.id}">Delete</button>
+                <span class="toggle-arrow" data-toggle="${r.id}">${expandedRecipe === r.id ? '▲' : '▼'}</span>
+              </div>
+            </div>
+            ${expandedRecipe === r.id ? `
+              <div class="recipe-detail">
+                <div><h4>Ingredients</h4><p>${r.ingredients}</p></div>
+                <div><h4>Steps</h4><p>${r.steps}</p></div>
+              </div>` : ''}
+          </div>`).join('')}</div>`;
+    buildModal('lg', `
+      <div class="modal-header"><h2>📖 All Recipes</h2><button class="close-btn" data-close>&times;</button></div>
+      ${list}`);
+    modalRoot.querySelectorAll('[data-toggle]').forEach(el => el.addEventListener('click', () => {
+      expandedRecipe = expandedRecipe === el.dataset.toggle ? null : el.dataset.toggle;
+      openViewRecipes();
+    }));
+    modalRoot.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', e => {
+      e.stopPropagation();
+      state.recipes = state.recipes.filter(r => r.id !== b.dataset.del);
+      save(); openViewRecipes(); renderCards();
+    }));
+  }
+
+  function openModal(key) {
+    if (key === 'addOrder') openAddOrder();
+    else if (key === 'viewOrders') openViewOrders();
+    else if (key === 'addRecipe') openAddRecipe();
+    else if (key === 'viewRecipes') openViewRecipes();
+  }
+
+  // ============ CALENDAR ============
+  const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const today = new Date();
+  let calYear = today.getFullYear(), calMonth = today.getMonth();
+
+  function renderCalendar() {
+    const map = {};
+    state.orders.forEach(o => {
+      if (!map[o.deliveryDate]) map[o.deliveryDate] = [];
+      map[o.deliveryDate].push(o.clientName);
+    });
+    document.getElementById('monthLabel').textContent = `${MONTHS[calMonth]} ${calYear}`;
+    const firstDay = new Date(calYear, calMonth, 1).getDay();
+    const daysIn = new Date(calYear, calMonth + 1, 0).getDate();
+    const grid = document.getElementById('calendarGrid');
+    grid.innerHTML = DAYS.map(d => `<div class="day-label">${d}</div>`).join('');
+    for (let i = 0; i < firstDay; i++) grid.insertAdjacentHTML('beforeend', '<div></div>');
+    for (let d = 1; d <= daysIn; d++) {
+      const key = `${calYear}-${String(calMonth + 1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const isToday = d === today.getDate() && calMonth === today.getMonth() && calYear === today.getFullYear();
+      const clients = map[key];
+      grid.insertAdjacentHTML('beforeend', `
+        <div class="day-cell ${isToday ? 'today' : ''}" ${clients ? `title="${clients.join(', ')}"` : ''}>
+          ${d}${clients ? '<span class="dot"></span>' : ''}
+        </div>`);
+    }
+  }
+  document.getElementById('prevMonth').addEventListener('click', () => {
+    if (calMonth === 0) { calMonth = 11; calYear--; } else calMonth--;
+    renderCalendar();
+  });
+  document.getElementById('nextMonth').addEventListener('click', () => {
+    if (calMonth === 11) { calMonth = 0; calYear++; } else calMonth++;
+    renderCalendar();
+  });
+
+  // ============ INIT ============
+  function renderAll() { renderCards(); renderCalendar(); }
+  renderGreeting();
+  renderAll();
+</script>
+</body>
+</html>
